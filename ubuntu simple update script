@@ -1,0 +1,34 @@
+#!/bin/bash
+
+#start as sudo
+set -e
+
+if [ "$EUID" -ne 0 ]; then
+	exec sudo "$0" "$@"
+fi
+
+# Updating package list
+echo "[ Updating package list ]"
+apt-get update
+
+echo -e "\n [ Upgrades installed packages ]"
+apt-get -o APT::Get::Always-Include-Phased-Updates=true full-upgrade -y
+
+# Updating snap packages
+echo -e "\n [ Updating snap packages ]"
+snap refresh
+
+# Updating Flatpackage
+# echo -e "\n [ Updating flatpak packages ]"
+# flatpak update -y
+
+# Removing unnecessary packages
+echo -e "\n [ Removing unnecessary packages ]"
+apt-get autoremove -y
+
+# Removing cache package
+echo -e "\n [ Removing cache package ]"
+apt-get autoclean -y
+
+# End message 
+echo -e "\n [ The system is now updated and cleaned of unnecessary packages ]"
